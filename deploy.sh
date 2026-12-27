@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploys santisev.com to AWS (S3 + CloudFront), like Pokus. Uses your current AWS profile and region.
+# Deploys santisev.com to AWS (S3 + CloudFront), like Pokus. Uses the "prod" AWS profile unless AWS_PROFILE is set.
 #   ./deploy.sh [stack-name]
 # Domain defaults to santisev.com (+ www). DOMAIN= ./deploy.sh deploys without it.
 # Needs an issued ACM certificate in us-east-1; if there is none, this requests one and
@@ -7,6 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 stack="${1:-santisev-home}"
+export AWS_PROFILE="${AWS_PROFILE:-prod}" # same account as Pokus
 DOMAIN="${DOMAIN-santisev.com}"
 
 cert=""
@@ -48,6 +49,6 @@ echo
 echo "Live: $(output Url)"
 if [[ -n "$DOMAIN" ]]; then
   echo "DNS at Porkbun:"
-  echo "  ALIAS  $DOMAIN      -> $(output CdnDomain)   (replace the existing A records)"
+  echo "  ALIAS  $DOMAIN      -> $(output CdnDomain)   (edit the existing ALIAS)"
   echo "  CNAME  www.$DOMAIN  -> $(output CdnDomain)"
 fi
